@@ -88,6 +88,8 @@ All three should print a version number.
 
 ## 3. Download ChemFoam
 
+> This repository is **private**: you need to be signed in to a GitHub account that has access. The first `git clone` asks you to sign in (or run `gh auth login` first). You can also download the ZIP while signed in on github.com.
+
 ```bash
 cd ~/Downloads
 git clone https://github.com/naresh-naik/chemfoam.git

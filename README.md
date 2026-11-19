@@ -256,6 +256,7 @@ To remove the shortcuts: `./uninstall-shortcuts.sh`
 
 | Problem | Fix |
 |---|---|
+| **`./start.sh` says "Failed to build the macOS host"** | It now prints the compiler's error and the full log path (`/tmp/chemfoam-build.log`). The most common cause is outdated or mismatched **Command Line Tools** after a macOS update: open *System Settings → General → Software Update* and install any **Command Line Tools** update, or reinstall them with `sudo rm -rf /Library/Developer/CommandLineTools && xcode-select --install`. Then run `./start.sh` again. |
 | **"Access key required"** | The `?k=…` part is missing from the link. Copy the full link again from `./status.sh`. |
 | **Cloudflare "Error 1033"** or **"site can't be reached"** | The link is either **brand new** (wait 1–2 minutes and reload) or **old** — ChemFoam was restarted and the 🌍 link changed. Get the current one with `./status.sh` or ⌃⌥⌘L. |
 | **"The Mac is offline"** | ChemFoam isn't running on the Mac. Run `./start.sh`. |

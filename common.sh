@@ -71,12 +71,33 @@ stop_all() {
 ensure_built() {
   if [ ! -d "server/node_modules" ]; then
     echo "📦 Installing server dependencies..."
-    (cd server && npm install --silent)
+    if ! (cd server && npm install --no-audit --no-fund > /tmp/chemfoam-npm.log 2>&1); then
+      echo "❌ npm install failed. Last lines of /tmp/chemfoam-npm.log:"
+      tail -n 15 /tmp/chemfoam-npm.log
+      rm -rf server/node_modules
+      exit 1
+    fi
   fi
   ensure_cert
-  # Incremental build: near-instant when nothing changed, always runs the latest code
-  if ! (cd macos-host && swift build 2>&1 | tail -n 3 | grep -q "Build complete"); then
-    echo "❌ Failed to build the macOS host. Run: cd macos-host && swift build"
+
+  # Incremental build: near-instant when nothing changed, ~1 minute the first time
+  local log=/tmp/chemfoam-build.log
+  [ -x macos-host/.build/debug/chemfoam-host ] || echo "🔨 Building the macOS host (first time takes about a minute)..."
+  if ! (cd macos-host && swift build > "$log" 2>&1); then
+    echo ""
+    echo "❌ Failed to build the macOS host. The compiler said:"
+    echo "-------------------------------------------------------------"
+    if grep -q "error:" "$log"; then grep -m 15 "error:" "$log"; else tail -n 20 "$log"; fi
+    echo "-------------------------------------------------------------"
+    echo "Full log: $log"
+    if grep -qiE "not supported by the compiler|SDK is built with|could not build module|failed to build module|redefinition of module|no such module|invalid active developer path|unable to find utility|xcrun: error" "$log"; then
+      echo ""
+      echo "💡 This usually means Apple's Command Line Tools are outdated or don't match your macOS."
+      echo "   Fix: open System Settings → General → Software Update and install any"
+      echo "   'Command Line Tools' update, or reinstall them with:"
+      echo "     sudo rm -rf /Library/Developer/CommandLineTools && xcode-select --install"
+      echo "   then run ./start.sh again."
+    fi
     exit 1
   fi
 }
